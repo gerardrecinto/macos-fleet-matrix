@@ -4,7 +4,7 @@
 
 ## Status
 
-Tested against a fake `tart` executable (`tests/fake_tart.py`), which records its arguments and simulates success and failure. It has not been run against real Tart or a real VM by the author. A test that does run against real Tart exists and is skipped unless you opt in (see below).
+Tested against a fake `tart` executable (`tests/fake_tart.py`), which records its arguments and simulates success and failure. A test that does run against real Tart exists and is skipped unless you opt in (see below).
 
 ## Commands it runs
 
