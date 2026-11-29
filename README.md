@@ -302,21 +302,4 @@ These are targets for validation, not historical claims:
 
 </details>
 
-<details>
-<summary>Roadmap: what is not built</summary>
-
-Not yet implemented, listed here so the architecture diagram above isn't mistaken for shipped functionality:
-
-- **Virtualization.framework VM lifecycle**, no code boots, leases, or tears down a real VM. `mfm lease acquire` records state in a local JSON file only.
-- **APFS copy-on-write image cloning**, the "immutable pool" step in the image pipeline is a documented contract in `packer/`, not exercised by any script.
-- **Xcode/Simulator toolchain matrix switching**, no code touches `xcode-select` or CoreSimulator runtime state.
-- **Live telemetry collection**, `mfm lease acquire --health` gates on a health file you supply; nothing yet runs the Swift probe on each host and gathers the results.
-- **Prometheus/OpenTelemetry export**: `mfm metrics` prints fleet gauges in Prometheus text, but nothing serves or schedules it, the host probe is not exported, and there is no OpenTelemetry.
-- **Tart, Spinnaker (image promotion), and Ansible integration**, documented in `deploy/SPINNAKER.md` and `ansible/`, not yet driven by CI. This is separate from the ArgoCD/Kubernetes manifests below, which are validated in CI.
-- **Deployed reaping**, `mfm reap` runs the reaper on a timer against a local state file, but no launchd unit, systemd timer or CronJob runs it on a real control-plane host, and the state file is single-host.
-- **Live multi-cloud deployment**, the Terraform in `terraform/control-plane/` is validated in CI but has never been applied against a real AWS, GCP, Azure, OpenStack, or AliCloud account; there is no remote state backend or CI job authorized to run `terraform apply` or `terragrunt run --all apply`.
-- **Live ArgoCD sync**, `deploy/argocd/application.yaml` is a real, validated manifest, but it has never been applied to a cluster from this repository; there is no cluster endpoint or credential here to sync against.
-
-</details>
-
 Optional paid help: [scoped reviews and setup](SUPPORT.md).
