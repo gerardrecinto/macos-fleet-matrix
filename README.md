@@ -268,7 +268,7 @@ The intended deployment destroys a runner after one job. The simulator moves a r
 This repository contains no cloud credentials, runner registration tokens, signing keys, or production endpoints. Workload credentials should be short-lived and injected by the CI platform.
 
 #### Fail closed
-The Rust reaper quarantines expired leases when invoked. A real deployment must also remove hosts that miss heartbeats or report unhealthy guests; those monitors are not implemented.
+The Rust reaper quarantines expired leases when invoked. The Python heartbeat helper (`mfm.heartbeat.hosts_to_remove`) returns hosts whose last heartbeat is missing or older than the timeout, so an unknown host is removed rather than kept. Wiring that helper into the scheduler and a VM destroyer is not implemented.
 
 #### Canary before capacity
 The proposed image pipeline admits new images to a canary pool before fleet promotion. No canary rollout runs from this repository.
