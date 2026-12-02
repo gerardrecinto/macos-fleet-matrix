@@ -161,7 +161,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
   <h1>A macOS runner that lives for <em>one job</em> and then goes away.</h1>
   <p class="lede">This is a design and a working simulation of a control plane that gives each macOS CI job its own short-lived Apple Silicon runner. It is for platform and CI engineers.</p>
   <div class="cta"><a class="btn primary" href="#try">Try the demo</a><a class="btn" href="#install">Run it locally</a></div>
-  <p class="note">Simulation only. There are no real Macs behind this page.</p>
+  <p class="note">Simulation only. There are no real Macs behind this page. Latest release: <a href="https://github.com/gerardrecinto/macos-fleet-matrix/releases/latest">v0.4.0</a>.</p>
 </div></header>
 <main id="main">
 
@@ -217,6 +217,9 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
       <li>The lease code and CLI you just used.</li>
       <li>A Swift probe for host heat and memory pressure. It checks that a Mac is not too hot or too full before it gets a job.</li>
       <li>A Rust reaper that quarantines expired leases. It takes back machines whose time ran out.</li>
+      <li>A heartbeat helper that flags hosts that stop reporting. A host with no heartbeat is treated as gone.</li>
+      <li><code>mfm doctor</code>, a check you run on a Mac before a pilot. It prints the fix for each problem.</li>
+      <li>A Spring Boot status service that reads the fleet state and lists leases past their expiry.</li>
     </ul></div>
     <div class="step"><h3>Design only</h3><ul>
       <li>Booting a real VM from this page. The CLI has an opt-in Tart backend (Tart runs macOS VMs on Apple Silicon).</li>
