@@ -42,6 +42,21 @@ def test_reaper_failure_leaves_state_untouched(tmp_path):
     assert open(state).read() == before
 
 
+def test_reaper_timeout_leaves_state_untouched_and_releases_lock(tmp_path, monkeypatch):
+    state = str(tmp_path / "s.json")
+    Inventory.load(state).save(state)
+    before = open(state).read()
+    slow = fake_reaper(tmp_path, "sleep 2")
+    monkeypatch.setattr("mfm.reap.REAPER_TIMEOUT", 0.05)
+
+    with pytest.raises(ValueError, match="reaper timed out after 0.05 seconds"):
+        reap_once(state, slow)
+
+    assert open(state).read() == before
+    with Inventory.transaction(state) as inventory:
+        assert inventory.get("m1-01").state.value == "ready"
+
+
 def test_reap_once_writes_back_what_the_reaper_changed(tmp_path):
     state = str(tmp_path / "s.json")
     with Inventory.transaction(state) as inv:
