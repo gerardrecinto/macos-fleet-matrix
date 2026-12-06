@@ -18,6 +18,7 @@ license agreement before sizing a fleet.
 """
 from __future__ import annotations
 
+import hashlib
 import os
 import re
 import shlex
@@ -33,6 +34,8 @@ STOP_TIMEOUT = 120
 DELETE_TIMEOUT = 120
 LIST_TIMEOUT = 30
 IP_MARGIN = 15  # extra seconds past `tart ip --wait` before we give up on the process
+MAX_VM_NAME_LENGTH = 80
+VM_NAME_HASH_LENGTH = 16
 
 Runner = Callable[[list[str], float], "subprocess.CompletedProcess[str]"]
 Spawner = Callable[[list[str], str | None], "subprocess.Popen[bytes]"]
@@ -52,9 +55,12 @@ class TartCleanupError(TartError):
 
 
 def vm_name_for(runner_id: str, job_id: str) -> str:
-    """A VM name that is unique per runner and job and safe as a path component."""
+    """A bounded, readable VM name with a stable suffix for the full identity."""
     safe = re.sub(r"[^A-Za-z0-9._-]+", "-", f"{runner_id}-{job_id}").strip("-.")
-    return f"mfm-{safe}"[:80]
+    digest = hashlib.sha256(f"{runner_id}\0{job_id}".encode()).hexdigest()[:VM_NAME_HASH_LENGTH]
+    suffix = f"-{digest}"
+    prefix = f"mfm-{safe}"[: MAX_VM_NAME_LENGTH - len(suffix)].rstrip("-.")
+    return f"{prefix}{suffix}"
 
 
 def default_runner(argv: list[str], timeout: float) -> subprocess.CompletedProcess[str]:

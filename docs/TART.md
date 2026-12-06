@@ -19,7 +19,7 @@ These were checked against the Tart quick start and the Tart source (`Commands/I
 | Wait for an address | `tart ip <vm> --wait <seconds>` |
 | Teardown | `tart stop <vm>` then `tart delete <vm>` |
 
-The VM is named `mfm-<runner>-<job>`, and the runner's `image` field is what gets cloned, so it must be a local VM name or an OCI reference Tart can pull. The sample label `macos-15-xcode-16` is only a label until you create a VM or image with that name. Not used because the flags could not be confirmed here: `--timeout` on `tart stop`, `--dir` mounts, and any Tart Guest Agent options.
+The VM name includes sanitized runner and job IDs, truncated as needed, and ends with a stable hash of both full IDs, and the runner's `image` field is what gets cloned, so it must be a local VM name or an OCI reference Tart can pull. The sample label `macos-15-xcode-16` is only a label until you create a VM or image with that name. Not used because the flags could not be confirmed here: `--timeout` on `tart stop`, `--dir` mounts, and any Tart Guest Agent options.
 
 ## Use
 
