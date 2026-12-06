@@ -11,6 +11,8 @@ from .inventory import Inventory
 from .model import RunnerState
 from .tart import Tart, TartError, find_tart, log_dir_for
 
+REAPER_TIMEOUT = 60
+
 
 def find_reaper(explicit: str | None) -> str:
     candidate = explicit or os.environ.get("MFM_REAPER") or "mfm-reaper"
@@ -29,13 +31,17 @@ def reap_once(state: str, reaper: str) -> list[str]:
     waits for the sweep instead of being overwritten by it. Returns quarantined ids.
     """
     with Inventory.transaction(state) as inventory:
-        proc = subprocess.run(
-            [reaper],
-            input=inventory.to_json(),
-            capture_output=True,
-            text=True,
-            check=False,
-        )
+        try:
+            proc = subprocess.run(
+                [reaper],
+                input=inventory.to_json(),
+                capture_output=True,
+                text=True,
+                timeout=REAPER_TIMEOUT,
+                check=False,
+            )
+        except subprocess.TimeoutExpired:
+            raise ValueError(f"reaper timed out after {REAPER_TIMEOUT} seconds") from None
         if proc.returncode != 0:
             raise ValueError(f"reaper failed ({proc.returncode}): {proc.stderr.strip()}")
         inventory.replace_with(Inventory.from_json(proc.stdout))
