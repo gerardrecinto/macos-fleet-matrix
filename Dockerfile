@@ -33,9 +33,10 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PIP_DISABLE_PIP_VERSION_CHECK=1 \
     PIP_NO_CACHE_DIR=1
 
-# Pick up Debian security fixes (apt CVE-2026-109518, linux-pam CVE-2025-6020, zstd CVE-2026-124851, zlib CVE-2026-85091) until the base image ships them.
+# Pick up Debian security fixes (apt CVE-2026-109518, linux-pam CVE-2025-6020, zstd CVE-2026-124851, zlib CVE-2026-85091, util-linux CVE-2026-53613, glibc CVE-2026-136270) until the base image ships them.
 RUN apt-get update \
     && apt-get install -y --no-install-recommends --only-upgrade apt libapt-pkg6.0 libpam-modules libpam-modules-bin libpam-runtime libpam0g libzstd1 zlib1g \
+       bsdutils libblkid1 libmount1 libsmartcols1 libuuid1 mount util-linux util-linux-extra libc-bin libc6 \
     && rm -rf /var/lib/apt/lists/*
 
 RUN groupadd --system --gid 10001 mfm \
