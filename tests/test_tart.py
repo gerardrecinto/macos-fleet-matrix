@@ -75,8 +75,19 @@ def test_command_construction():
 
 
 def test_vm_name_is_safe_and_bounded():
-    assert vm_name_for("m1-01", "demo 123/x") == "mfm-m1-01-demo-123-x"
+    assert vm_name_for("m1-01", "demo 123/x") == "mfm-m1-01-demo-123-x-74b1999f5371e2bf"
     assert len(vm_name_for("r", "j" * 200)) <= 80
+
+
+def test_vm_name_distinguishes_sanitized_separator_collisions():
+    assert vm_name_for("r/a", "job") != vm_name_for("r?a", "job")
+
+
+def test_vm_name_distinguishes_long_prefix_collisions():
+    first = vm_name_for("runner", "j" * 200 + "a")
+    second = vm_name_for("runner", "j" * 200 + "b")
+    assert first != second
+    assert len(first) <= 80 and len(second) <= 80
 
 
 def test_acquire_runs_clone_boot_ip_in_order():
@@ -189,20 +200,20 @@ def runner_of(state, rid="m1-01"):
 def test_acquire_records_vm_name_and_ip_in_state(fake, tmp_path, monkeypatch, capsys):
     state = tmp_path / "s.json"
     code, out, _ = acquire(monkeypatch, capsys, state, "--boot-timeout", "45")
-    assert code == 0 and "vm mfm-m1-01-demo-1, ip 192.168.64.7" in out
+    assert code == 0 and "vm mfm-m1-01-demo-1-fcebdcc399bba6e2, ip 192.168.64.7" in out
     r = runner_of(state)
     assert r.state is RunnerState.LEASED
-    assert (r.vm_name, r.vm_ip) == ("mfm-m1-01-demo-1", "192.168.64.7")
-    assert fake.vms() == ["mfm-m1-01-demo-1"]
-    assert ["clone", "macos-15-xcode-16", "mfm-m1-01-demo-1"] in fake.calls()
-    assert ["ip", "mfm-m1-01-demo-1", "--wait", "45"] in fake.calls()
+    assert (r.vm_name, r.vm_ip) == ("mfm-m1-01-demo-1-fcebdcc399bba6e2", "192.168.64.7")
+    assert fake.vms() == ["mfm-m1-01-demo-1-fcebdcc399bba6e2"]
+    assert ["clone", "macos-15-xcode-16", "mfm-m1-01-demo-1-fcebdcc399bba6e2"] in fake.calls()
+    assert ["ip", "mfm-m1-01-demo-1-fcebdcc399bba6e2", "--wait", "45"] in fake.calls()
 
 
 def test_acquire_json_includes_vm_fields(fake, tmp_path, monkeypatch, capsys):
     code, out, err = acquire(monkeypatch, capsys, tmp_path / "s.json", "--json")
     assert code == 0, err
     doc = json.loads(out)
-    assert code == 0 and doc["vm_name"] == "mfm-m1-01-demo-1" and doc["vm_ip"] == "192.168.64.7"
+    assert code == 0 and doc["vm_name"] == "mfm-m1-01-demo-1-fcebdcc399bba6e2" and doc["vm_ip"] == "192.168.64.7"
 
 
 def test_pull_flag_runs_pull_first(fake, tmp_path, monkeypatch, capsys):
@@ -237,7 +248,7 @@ def test_release_teardown_failure_quarantines_and_keeps_vm_name(fake, tmp_path, 
                        "--job", "demo-1", "--result", "success")
     assert code == 2 and "quarantined" in err
     r = runner_of(state)
-    assert r.state is RunnerState.QUARANTINED and r.vm_name == "mfm-m1-01-demo-1"
+    assert r.state is RunnerState.QUARANTINED and r.vm_name == "mfm-m1-01-demo-1-fcebdcc399bba6e2"
 
 
 def test_failed_boot_cleans_up_and_returns_runner_to_ready(fake, tmp_path, monkeypatch, capsys):
@@ -256,7 +267,7 @@ def test_failed_boot_and_failed_cleanup_quarantines(fake, tmp_path, monkeypatch,
     code, _, err = acquire(monkeypatch, capsys, state)
     assert code == 2 and "may remain" in err
     r = runner_of(state)
-    assert r.state is RunnerState.QUARANTINED and r.vm_name == "mfm-m1-01-demo-1"
+    assert r.state is RunnerState.QUARANTINED and r.vm_name == "mfm-m1-01-demo-1-fcebdcc399bba6e2"
 
 
 def test_clone_failure_leaves_nothing_and_runner_ready(fake, tmp_path, monkeypatch, capsys):
@@ -277,7 +288,7 @@ def test_name_collision_is_refused(fake, tmp_path, monkeypatch, capsys):
     state2 = tmp_path / "s2.json"
     code, _, err = acquire(monkeypatch, capsys, state2)
     assert code == 2 and "already exists" in err
-    assert runner_of(state2).state is RunnerState.READY and "mfm-m1-01-demo-1" in fake.vms()
+    assert runner_of(state2).state is RunnerState.READY and "mfm-m1-01-demo-1-fcebdcc399bba6e2" in fake.vms()
 
 
 def test_ip_timeout_is_reported_and_cleaned_up(fake, tmp_path, monkeypatch, capsys):
@@ -308,9 +319,9 @@ def test_dry_run_prints_commands_and_changes_nothing(fake, tmp_path, monkeypatch
     lines = out.splitlines()
     assert lines[:4] == [
         "tart pull macos-15-xcode-16",
-        "tart clone macos-15-xcode-16 mfm-m1-01-demo-1",
-        "tart run mfm-m1-01-demo-1 --no-graphics",
-        "tart ip mfm-m1-01-demo-1 --wait 60",
+        "tart clone macos-15-xcode-16 mfm-m1-01-demo-1-fcebdcc399bba6e2",
+        "tart run mfm-m1-01-demo-1-fcebdcc399bba6e2 --no-graphics",
+        "tart ip mfm-m1-01-demo-1-fcebdcc399bba6e2 --wait 60",
     ]
 
 
@@ -327,7 +338,7 @@ def test_release_dry_run_prints_stop_and_delete(fake, tmp_path, monkeypatch, cap
     code, out, _ = cli(monkeypatch, capsys, state, "lease", "release", "--runner", "m1-01",
                        "--job", "demo-1", "--result", "success", "--dry-run")
     assert code == 0 and state.read_text() == before
-    assert out.splitlines()[:2] == ["tart stop mfm-m1-01-demo-1", "tart delete mfm-m1-01-demo-1"]
+    assert out.splitlines()[:2] == ["tart stop mfm-m1-01-demo-1-fcebdcc399bba6e2", "tart delete mfm-m1-01-demo-1-fcebdcc399bba6e2"]
 
 
 def test_dry_run_needs_the_tart_backend(tmp_path, monkeypatch, capsys):
@@ -376,7 +387,7 @@ def test_reaper_keeps_vm_name_when_teardown_fails_then_retries(fake, tmp_path, m
     reaper = python_reaper(tmp_path)
     monkeypatch.setenv("FAKE_TART_FAIL", "delete")
     reap_once(str(state), reaper)
-    assert runner_of(state).vm_name == "mfm-m1-01-demo-1"
+    assert runner_of(state).vm_name == "mfm-m1-01-demo-1-fcebdcc399bba6e2"
     assert "stays quarantined" in capsys.readouterr().err
     monkeypatch.setenv("FAKE_TART_FAIL", "")
     reap_once(str(state), reaper)  # next sweep retries the stuck VM
