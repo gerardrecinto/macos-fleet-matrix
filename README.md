@@ -15,7 +15,7 @@ Live demo in your browser: https://gerardrecinto.github.io/macos-fleet-matrix/
 Needs Git, Python 3.11 or later, and Bash or Zsh. On macOS, install Python first if `python3 --version` is unavailable.
 
 ```bash
-git clone https://github.com/gerardrecinto/macos-fleet-matrix
+git clone --depth 1 https://github.com/gerardrecinto/macos-fleet-matrix
 cd macos-fleet-matrix
 python3 -m venv .venv
 source .venv/bin/activate

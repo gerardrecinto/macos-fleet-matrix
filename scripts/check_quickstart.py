@@ -24,8 +24,8 @@ with tempfile.TemporaryDirectory(prefix="mfm-quickstart-") as directory:
     env.update({
         "XDG_STATE_HOME": str(root / "state"),
         "GIT_CONFIG_COUNT": "1",
-        "GIT_CONFIG_KEY_0": f"url.{repo.as_uri()}.insteadOf",
-        "GIT_CONFIG_VALUE_0": "https://github.com/gerardrecinto/macos-fleet-matrix",
+        "GIT_CONFIG_KEY_0": "url.https://github.com/gerardrecinto/macos-fleet-matrix.insteadOf",
+        "GIT_CONFIG_VALUE_0": repo.as_uri(),
     })
     # Verify this commit, including local changes, rather than the remote default.
     subprocess.run(["git", "clone", "--quiet", str(repo), str(root / "snapshot")], check=True)
@@ -37,7 +37,7 @@ with tempfile.TemporaryDirectory(prefix="mfm-quickstart-") as directory:
             target = snapshot / path
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_bytes((repo / path).read_bytes())
-    env["GIT_CONFIG_KEY_0"] = f"url.{snapshot.as_uri()}.insteadOf"
+    env["GIT_CONFIG_VALUE_0"] = snapshot.as_uri()
     subprocess.run(["git", "add", "-A"], cwd=snapshot, check=True)
     subprocess.run([
         "git", "-c", "user.name=Quickstart check", "-c", "user.email=check@localhost",
